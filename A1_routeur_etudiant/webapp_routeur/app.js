@@ -268,24 +268,28 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Mode unitaire
-  document.getElementById("single-submit").addEventListener("click", async () => {
-    const text = document.getElementById("single-input").value.trim();
-    // CORRECTION : Accepte l'exécution si on a soit session (TF-IDF/BiLSTM) soit transformerClassifier
-    if (!text || (!session && !transformerClassifier)) return;
-    
-    const btn = document.getElementById("single-submit");
-    btn.disabled = true;
-    btn.textContent = "Analyse...";
-    try {
-      const ranked = await classifyOne(text);
-      renderSingleResult(ranked);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Identifier le service";
-    }
-  });
+// Mode unitaire
+document.getElementById("single-submit").addEventListener("click", async () => {
+  const input = document.getElementById("single-input");
+  const text = input.value.trim();
+  if (!text || (!session && !transformerClassifier)) return;
 
+  input.value = ""; // Vide la barre de saisie dès l'envoi
+
+  const btn = document.getElementById("single-submit");
+  const btnLabel = btn.querySelector("span");
+  btn.disabled = true;
+  if (btnLabel) btnLabel.textContent = "Analyse...";
+
+  try {
+    const ranked = await classifyOne(text);
+    renderSingleResult(ranked);
+  } finally {
+    btn.disabled = false;
+    if (btnLabel) btnLabel.textContent = "Envoyer";
+    input.focus(); // Replace le curseur dans la barre pour le message suivant
+  }
+});
   // Mode lot
   let batchFile = null;
   const dropzone = document.getElementById("dropzone");
